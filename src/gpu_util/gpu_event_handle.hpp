@@ -29,7 +29,7 @@
 #define SPLA_GPU_EVENT_HANDLE_HPP
 
 #include "spla/config.h"
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
 #include <memory>
 #include <tuple>
 

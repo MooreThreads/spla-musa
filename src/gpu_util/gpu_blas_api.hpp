@@ -45,8 +45,11 @@
 #include <rocblas.h>
 #endif
 
+#elif defined(SPLA_MUSA)
+#include <mublas.h>
+
 #else
-#error Either SPLA_CUDA or SPLA_ROCM must be defined!
+#error Either SPLA_CUDA, SPLA_ROCM or SPLA_MUSA must be defined!
 #endif
 
 #include "spla/exceptions.hpp"
@@ -71,6 +74,14 @@ using ComplexFloatType = rocblas_float_complex;
 using ComplexDoubleType = rocblas_double_complex;
 #endif
 
+#if defined(SPLA_MUSA)
+using HandleType = mublasHandle_t;
+using StatusType = mublasStatus;
+using OperationType = mublasOperation_t;
+using ComplexFloatType = muComplex;
+using ComplexDoubleType = muDoubleComplex;
+#endif
+
 namespace operation {
 #if defined(SPLA_CUDA)
 constexpr auto None = CUBLAS_OP_N;
@@ -83,6 +94,12 @@ constexpr auto None = rocblas_operation_none;
 constexpr auto Transpose = rocblas_operation_transpose;
 constexpr auto ConjugateTranspose = rocblas_operation_conjugate_transpose;
 #endif
+
+#if defined(SPLA_MUSA)
+constexpr auto None = MUBLAS_OP_N;
+constexpr auto Transpose = MUBLAS_OP_T;
+constexpr auto ConjugateTranspose = MUBLAS_OP_C;
+#endif
 }  // namespace operation
 
 namespace status {
@@ -92,6 +109,10 @@ constexpr auto Success = CUBLAS_STATUS_SUCCESS;
 
 #if defined(SPLA_ROCM)
 constexpr auto Success = rocblas_status_success;
+#endif
+
+#if defined(SPLA_MUSA)
+constexpr auto Success = MUBLAS_STATUS_SUCCESS;
 #endif
 
 static const char* get_string(StatusType error) {
@@ -166,6 +187,43 @@ static const char* get_string(StatusType error) {
   }
 #endif
 
+#if defined(SPLA_MUSA)
+  switch (error) {
+    case MUBLAS_STATUS_SUCCESS:
+      return "MUBLAS_STATUS_SUCCESS";
+
+    case MUBLAS_STATUS_INVALID_HANDLE:
+      return "MUBLAS_STATUS_INVALID_HANDLE";
+
+    case MUBLAS_STATUS_NOT_IMPLEMENTED:
+      return "MUBLAS_STATUS_NOT_IMPLEMENTED";
+
+    case MUBLAS_STATUS_INVALID_POINTER:
+      return "MUBLAS_STATUS_INVALID_POINTER";
+
+    case MUBLAS_STATUS_INVALID_SIZE:
+      return "MUBLAS_STATUS_INVALID_SIZE";
+
+    case MUBLAS_STATUS_MEMORY_ERROR:
+      return "MUBLAS_STATUS_MEMORY_ERROR";
+
+    case MUBLAS_STATUS_INTERNAL_ERROR:
+      return "MUBLAS_STATUS_INTERNAL_ERROR";
+
+    case MUBLAS_STATUS_PERF_DEGRADED:
+      return "MUBLAS_STATUS_PERF_DEGRADED";
+
+    case MUBLAS_STATUS_SIZE_QUERY_MISMATCH:
+      return "MUBLAS_STATUS_SIZE_QUERY_MISMATCH";
+
+    case MUBLAS_STATUS_SIZE_INCREASED:
+      return "MUBLAS_STATUS_SIZE_INCREASED";
+
+    case MUBLAS_STATUS_SIZE_UNCHANGED:
+      return "MUBLAS_STATUS_SIZE_UNCHANGED";
+  }
+#endif
+
   return "<unknown>";
 }
 }  // namespace status
@@ -183,6 +241,8 @@ template <typename... ARGS>
 inline auto create(ARGS&&... args) -> StatusType {
 #if defined(SPLA_CUDA)
   return cublasCreate(std::forward<ARGS>(args)...);
+#elif defined(SPLA_MUSA)
+  return mublasCreate(std::forward<ARGS>(args)...);
 #else
   return rocblas_create_handle(std::forward<ARGS>(args)...);
 #endif
@@ -192,6 +252,8 @@ template <typename... ARGS>
 inline auto destroy(ARGS&&... args) -> StatusType {
 #if defined(SPLA_CUDA)
   return cublasDestroy(std::forward<ARGS>(args)...);
+#elif defined(SPLA_MUSA)
+  return mublasDestroy(std::forward<ARGS>(args)...);
 #else
   return rocblas_destroy_handle(std::forward<ARGS>(args)...);
 #endif
@@ -201,6 +263,8 @@ template <typename... ARGS>
 inline auto set_stream(ARGS&&... args) -> StatusType {
 #if defined(SPLA_CUDA)
   return cublasSetStream(std::forward<ARGS>(args)...);
+#elif defined(SPLA_MUSA)
+  return mublasSetStream(std::forward<ARGS>(args)...);
 #else
   return rocblas_set_stream(std::forward<ARGS>(args)...);
 #endif
@@ -210,6 +274,8 @@ template <typename... ARGS>
 inline auto get_stream(ARGS&&... args) -> StatusType {
 #if defined(SPLA_CUDA)
   return cublasGetStream(std::forward<ARGS>(args)...);
+#elif defined(SPLA_MUSA)
+  return mublasGetStream(std::forward<ARGS>(args)...);
 #else
   return rocblas_get_stream(std::forward<ARGS>(args)...);
 #endif
@@ -219,72 +285,88 @@ template <typename... ARGS>
 inline auto sgemm(ARGS&&... args) -> StatusType {
 #if defined(SPLA_CUDA)
   return cublasSgemm(std::forward<ARGS>(args)...);
+#elif defined(SPLA_MUSA)
+  return mublasSgemm(std::forward<ARGS>(args)...);
 #else
   return rocblas_sgemm(std::forward<ARGS>(args)...);
-#endif  // SPLA_CUDA
+#endif
 }
 
 template <typename... ARGS>
 inline auto dgemm(ARGS&&... args) -> StatusType {
 #if defined(SPLA_CUDA)
   return cublasDgemm(std::forward<ARGS>(args)...);
+#elif defined(SPLA_MUSA)
+  return mublasDgemm(std::forward<ARGS>(args)...);
 #else
   return rocblas_dgemm(std::forward<ARGS>(args)...);
-#endif  // SPLA_CUDA
+#endif
 }
 
 template <typename... ARGS>
 inline auto cgemm(ARGS&&... args) -> StatusType {
 #if defined(SPLA_CUDA)
   return cublasCgemm(std::forward<ARGS>(args)...);
+#elif defined(SPLA_MUSA)
+  return mublasCgemm(std::forward<ARGS>(args)...);
 #else
   return rocblas_cgemm(std::forward<ARGS>(args)...);
-#endif  // SPLA_CUDA
+#endif
 }
 
 template <typename... ARGS>
 inline auto zgemm(ARGS&&... args) -> StatusType {
 #if defined(SPLA_CUDA)
   return cublasZgemm(std::forward<ARGS>(args)...);
+#elif defined(SPLA_MUSA)
+  return mublasZgemm(std::forward<ARGS>(args)...);
 #else
   return rocblas_zgemm(std::forward<ARGS>(args)...);
-#endif  // SPLA_CUDA
+#endif
 }
 
 template <typename... ARGS>
 inline auto sgeam(ARGS&&... args) -> StatusType {
 #if defined(SPLA_CUDA)
   return cublasSgeam(std::forward<ARGS>(args)...);
+#elif defined(SPLA_MUSA)
+  return mublasSgeam(std::forward<ARGS>(args)...);
 #else
   return rocblas_sgeam(std::forward<ARGS>(args)...);
-#endif  // SPLA_CUDA
+#endif
 }
 
 template <typename... ARGS>
 inline auto dgeam(ARGS&&... args) -> StatusType {
 #if defined(SPLA_CUDA)
   return cublasDgeam(std::forward<ARGS>(args)...);
+#elif defined(SPLA_MUSA)
+  return mublasDgeam(std::forward<ARGS>(args)...);
 #else
   return rocblas_dgeam(std::forward<ARGS>(args)...);
-#endif  // SPLA_CUDA
+#endif
 }
 
 template <typename... ARGS>
 inline auto cgeam(ARGS&&... args) -> StatusType {
 #if defined(SPLA_CUDA)
   return cublasCgeam(std::forward<ARGS>(args)...);
+#elif defined(SPLA_MUSA)
+  return mublasCgeam(std::forward<ARGS>(args)...);
 #else
   return rocblas_cgeam(std::forward<ARGS>(args)...);
-#endif  // SPLA_CUDA
+#endif
 }
 
 template <typename... ARGS>
 inline auto zgeam(ARGS&&... args) -> StatusType {
 #if defined(SPLA_CUDA)
   return cublasZgeam(std::forward<ARGS>(args)...);
+#elif defined(SPLA_MUSA)
+  return mublasZgeam(std::forward<ARGS>(args)...);
 #else
   return rocblas_zgeam(std::forward<ARGS>(args)...);
-#endif  // SPLA_CUDA
+#endif
 }
 
 }  // namespace blas

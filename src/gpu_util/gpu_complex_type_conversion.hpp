@@ -29,7 +29,7 @@
 #define SPLA_GPU_COMPLEX_TYPE_CONVERSION_HPP
 
 #include "spla/config.h"
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
 #include <complex>
 
 #include "gpu_util/gpu_blas_api.hpp"

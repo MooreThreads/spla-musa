@@ -37,7 +37,7 @@
 #include "spla/exceptions.hpp"
 #include "spla/pgemm_ssbtr.h"
 
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
 #include "gpu_util/gpu_blas_api.hpp"
 #include "pgemm_ssb/pgemm_ssb_gpu.hpp"
 #endif
@@ -50,7 +50,7 @@ void pgemm_ssbtr(int m, int n, int kLocal, SplaOperation opA, float alpha, const
     pgemm_ssb_host(m, n, kLocal, opA, alpha, A, lda, B, ldb, beta, C, ldc, cRowOffset, cColOffset,
                    cFillMode, *(distC.descInternal_), *(ctx.ctxInternal_));
   } else {
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
     pgemm_ssb_gpu<float>(m, n, kLocal, opA, alpha, A, lda, B, ldb, beta, C, ldc, cRowOffset,
                          cColOffset, cFillMode, *(distC.descInternal_), *(ctx.ctxInternal_));
 #else
@@ -66,7 +66,7 @@ void pgemm_ssbtr(int m, int n, int kLocal, SplaOperation opA, double alpha, cons
     pgemm_ssb_host(m, n, kLocal, opA, alpha, A, lda, B, ldb, beta, C, ldc, cRowOffset, cColOffset,
                    cFillMode, *(distC.descInternal_), *(ctx.ctxInternal_));
   } else {
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
     pgemm_ssb_gpu<double>(m, n, kLocal, opA, alpha, A, lda, B, ldb, beta, C, ldc, cRowOffset,
                           cColOffset, cFillMode, *(distC.descInternal_), *(ctx.ctxInternal_));
 #else
@@ -83,7 +83,7 @@ void pgemm_ssbtr(int m, int n, int kLocal, SplaOperation opA, std::complex<float
     pgemm_ssb_host(m, n, kLocal, opA, alpha, A, lda, B, ldb, beta, C, ldc, cRowOffset, cColOffset,
                    cFillMode, *(distC.descInternal_), *(ctx.ctxInternal_));
   } else {
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
     pgemm_ssb_gpu<gpu::blas::ComplexFloatType>(
         m, n, kLocal, opA, gpu::blas::ComplexFloatType{alpha.real(), alpha.imag()},
         reinterpret_cast<const gpu::blas::ComplexFloatType *>(A), lda,
@@ -105,7 +105,7 @@ void pgemm_ssbtr(int m, int n, int kLocal, SplaOperation opA, std::complex<doubl
     pgemm_ssb_host(m, n, kLocal, opA, alpha, A, lda, B, ldb, beta, C, ldc, cRowOffset, cColOffset,
                    cFillMode, *(distC.descInternal_), *(ctx.ctxInternal_));
   } else {
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
     pgemm_ssb_gpu<gpu::blas::ComplexDoubleType>(
         m, n, kLocal, opA, gpu::blas::ComplexDoubleType{alpha.real(), alpha.imag()},
         reinterpret_cast<const gpu::blas::ComplexDoubleType *>(A), lda,

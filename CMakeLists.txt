@@ -44,17 +44,20 @@ cmake_dependent_option(SPLA_BUNDLED_CLI11 "Use bundled cli11 lib" ON "SPLA_BUNDL
 
 set(SPLA_GPU_BACKEND "OFF" CACHE STRING "GPU backend")
 set_property(CACHE SPLA_GPU_BACKEND PROPERTY STRINGS
-  "OFF" "CUDA" "ROCM"
+  "OFF" "CUDA" "ROCM" "MUSA"
   )
 
 # Options combination check
 set(SPLA_CUDA OFF)
 set(SPLA_ROCM OFF)
+set(SPLA_MUSA OFF)
 if(SPLA_GPU_BACKEND)
   if(SPLA_GPU_BACKEND STREQUAL "CUDA")
     set(SPLA_CUDA ON)
   elseif(SPLA_GPU_BACKEND STREQUAL "ROCM")
     set(SPLA_ROCM ON)
+  elseif(SPLA_GPU_BACKEND STREQUAL "MUSA")
+    set(SPLA_MUSA ON)
   else()
     message(FATAL_ERROR "Invalid GPU backend")
   endif()
@@ -135,6 +138,20 @@ if(SPLA_ROCM)
   find_package(hip CONFIG REQUIRED)
   find_package(rocblas CONFIG REQUIRED)
   list(APPEND SPLA_EXTERNAL_LIBS hip::host roc::rocblas)
+endif()
+
+# MUSA
+if(SPLA_MUSA)
+  if(NOT DEFINED MUSA_HOME)
+    set(MUSA_HOME "/usr/local/musa" CACHE PATH "MUSA SDK root directory")
+  endif()
+  find_library(MUSA_RUNTIME_LIBRARY NAMES musart PATHS "${MUSA_HOME}/lib" NO_DEFAULT_PATH)
+  find_library(MUSA_BLAS_LIBRARY NAMES mublas PATHS "${MUSA_HOME}/lib" NO_DEFAULT_PATH)
+  if(NOT MUSA_RUNTIME_LIBRARY OR NOT MUSA_BLAS_LIBRARY)
+    message(FATAL_ERROR "MUSA runtime or mublas library not found in ${MUSA_HOME}/lib")
+  endif()
+  list(APPEND SPLA_EXTERNAL_LIBS ${MUSA_RUNTIME_LIBRARY} ${MUSA_BLAS_LIBRARY})
+  list(APPEND SPLA_EXTERNAL_INCLUDE_DIRS "${MUSA_HOME}/include")
 endif()
 
 

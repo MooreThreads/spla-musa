@@ -55,7 +55,7 @@ std::uint_least64_t Context::allocated_memory_host() const {
 }
 
 std::uint_least64_t Context::allocated_memory_pinned() const {
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
   return ctxInternal_->allocators().pinned()->size();
 #else
   return 0;
@@ -63,7 +63,7 @@ std::uint_least64_t Context::allocated_memory_pinned() const {
 }
 
 std::uint_least64_t Context::allocated_memory_gpu() const {
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
   return ctxInternal_->allocators().gpu()->size();
 #else
   return 0;
@@ -98,7 +98,7 @@ void Context::set_alloc_pinned(std::function<void*(std::size_t)> allocateFunc,
   if(!allocateFunc || !deallocateFunc) {
     throw InvalidAllocatorFunctionError();
   }
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
   ctxInternal_->allocators().set_pinned(std::shared_ptr<Allocator<MemLoc::Host>>(
       new SimpleAllocator<MemLoc::Host>(allocateFunc, deallocateFunc)));
 #endif
@@ -109,7 +109,7 @@ void Context::set_alloc_gpu(std::function<void*(std::size_t)> allocateFunc,
   if(!allocateFunc || !deallocateFunc) {
     throw InvalidAllocatorFunctionError();
   }
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
   ctxInternal_->allocators().set_gpu(std::shared_ptr<Allocator<MemLoc::GPU>>(
       new SimpleAllocator<MemLoc::GPU>(allocateFunc, deallocateFunc)));
 #endif

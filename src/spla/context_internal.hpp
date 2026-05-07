@@ -45,7 +45,7 @@
 #include "spla/exceptions.hpp"
 #include "util/common_types.hpp"
 
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
 #include "gpu_util/gpu_blas_handle.hpp"
 #include "gpu_util/gpu_event_handle.hpp"
 #include "gpu_util/gpu_stream_handle.hpp"
@@ -63,7 +63,7 @@ public:
         opThresholdGPU_(2000000),
         gpuDeviceId_(0) {
     if (pu == SplaProcessingUnit::SPLA_PU_GPU) {
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
       gpu::check_status(gpu::get_device(&gpuDeviceId_));
 #else
       throw GPUSupportError();
@@ -73,7 +73,7 @@ public:
     }
   }
 
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
   inline auto gpu_blas_handles(IntType numHandles) -> std::deque<GPUBlasHandle>& {
     const IntType numMissing = numHandles - static_cast<IntType>(gpuBlasHandles_.size());
     if (static_cast<IntType>(gpuBlasHandles_.size()) < numHandles) {
@@ -148,7 +148,7 @@ private:
   int gpuDeviceId_;
 
   AllocatorCollection allocators_;
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
   std::deque<GPUBlasHandle> gpuBlasHandles_;
   std::deque<GPUEventHandle> gpuEventHandles_;
   std::deque<GPUStreamHandle> gpuStreamHandles_;

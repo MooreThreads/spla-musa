@@ -20,7 +20,7 @@
 #include "util/blas_interface.hpp"
 #include "util/common_types.hpp"
 
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
 #include "gpu_util/gpu_runtime_api.hpp"
 #endif
 
@@ -82,7 +82,7 @@ protected:
     }
   }
 
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
   auto mulitply_gpu() -> void {
     Context ctx(SPLA_PU_GPU);
 
@@ -166,7 +166,7 @@ TEST_P(GemmScalar, Host) {
   }
 }
 
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
 TEST_P(GemmScalar, GPU) {
   GTEST_MPI_GUARD
   try {
@@ -198,7 +198,7 @@ TEST_P(GemmComplex, Host) {
   }
 }
 
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
 TEST_P(GemmComplex, GPU) {
   GTEST_MPI_GUARD
   try {

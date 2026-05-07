@@ -34,7 +34,7 @@
 
 #include "spla/config.h"
 
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
 #include "gpu_util/gpu_blas_api.hpp"
 #endif
 
@@ -123,7 +123,7 @@ struct MPIMatchElementaryType<std::complex<double>> {
   inline static auto get() -> MPI_Datatype { return MPI_DOUBLE_COMPLEX; }
 };
 
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
 template <>
 struct MPIMatchElementaryType<gpu::blas::ComplexFloatType> {
   inline static auto get() -> MPI_Datatype { return MPI_COMPLEX; }

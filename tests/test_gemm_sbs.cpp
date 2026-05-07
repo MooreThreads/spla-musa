@@ -20,7 +20,7 @@
 #include "spla/spla.hpp"
 #include "util/common_types.hpp"
 
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
 #include "gpu_util/gpu_runtime_api.hpp"
 #endif
 
@@ -249,7 +249,7 @@ protected:
     Cfree_blacs_system_handle(blacsCtx);
     // NOTE: free must happen before ASSERT, because ASSERT may exit early
 
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
     std::vector<T> vecCFromGPU;
     // compare starting from device buffers if GPU enabled
     if (ctx_.processing_unit() == SPLA_PU_GPU) {
@@ -298,7 +298,7 @@ protected:
       }
     }
 
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
     if (!vecCFromGPU.empty()) {
       spla::HostArrayView2D<T> localViewCFromGPU(vecCFromGPU.data() + localRowOffset, n_,
                                                  mLocalPerRank_[mpi_world_rank()], m_);
@@ -479,7 +479,7 @@ static auto param_type_names(
 
 INSTANTIATE_TEST_SUITE_P(GemmSBS, GemmSBSScalar,
                         ::testing::Combine(::testing::Values(SplaProcessingUnit::SPLA_PU_HOST
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
                                                              ,
                                                              SplaProcessingUnit::SPLA_PU_GPU
 #endif
@@ -495,7 +495,7 @@ INSTANTIATE_TEST_SUITE_P(GemmSBS, GemmSBSScalar,
 
 INSTANTIATE_TEST_SUITE_P(GemmSBS, GemmSBSComplex,
                         ::testing::Combine(::testing::Values(SplaProcessingUnit::SPLA_PU_HOST
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
                                                              ,
                                                              SplaProcessingUnit::SPLA_PU_GPU
 #endif
@@ -511,7 +511,7 @@ INSTANTIATE_TEST_SUITE_P(GemmSBS, GemmSBSComplex,
 
 INSTANTIATE_TEST_SUITE_P(LargeGemmSBS, GemmSBSScalar,
                         ::testing::Combine(::testing::Values(SplaProcessingUnit::SPLA_PU_HOST
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
                                                              ,
                                                              SplaProcessingUnit::SPLA_PU_GPU
 #endif

@@ -37,10 +37,14 @@
 #elif defined(SPLA_ROCM)
 #include <hip/hip_runtime_api.h>
 #define GPU_PREFIX(val) hip##val
+
+#elif defined(SPLA_MUSA)
+#include <musa_runtime_api.h>
+#define GPU_PREFIX(val) musa##val
 #endif
 
 // only declare namespace members if GPU support is enabled
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
 
 #include <utility>
 
@@ -53,7 +57,7 @@ using StatusType = GPU_PREFIX(Error_t);
 using StreamType = GPU_PREFIX(Stream_t);
 using EventType = GPU_PREFIX(Event_t);
 
-#ifdef SPLA_CUDA
+#if defined(SPLA_CUDA) || defined(SPLA_MUSA)
 using PointerAttributes = GPU_PREFIX(PointerAttributes);
 #else
 using PointerAttributes = GPU_PREFIX(PointerAttribute_t);
@@ -93,7 +97,7 @@ constexpr auto StreamNonBlocking = GPU_PREFIX(StreamNonBlocking);
 
 constexpr auto MemoryTypeHost = GPU_PREFIX(MemoryTypeHost);
 constexpr auto MemoryTypeDevice = GPU_PREFIX(MemoryTypeDevice);
-#if (CUDART_VERSION >= 10000)
+#if (defined(SPLA_CUDA) && (CUDART_VERSION >= 10000)) || defined(SPLA_MUSA)
 constexpr auto MemoryTypeUnregistered = GPU_PREFIX(MemoryTypeUnregistered);
 constexpr auto MemoryTypeManaged = GPU_PREFIX(MemoryTypeManaged);
 #endif
@@ -177,7 +181,7 @@ inline auto malloc(ARGS&&... args) -> StatusType {
 
 template <typename... ARGS>
 inline auto malloc_host(ARGS&&... args) -> StatusType {
-#if defined(SPLA_CUDA)
+#if defined(SPLA_CUDA) || defined(SPLA_MUSA)
   return GPU_PREFIX(MallocHost)(std::forward<ARGS>(args)...);
 #else
   // hip deprecated hipMallocHost in favour of hipHostMalloc
@@ -192,7 +196,7 @@ inline auto free(ARGS&&... args) -> StatusType {
 
 template <typename... ARGS>
 inline auto free_host(ARGS&&... args) -> StatusType {
-#if defined(SPLA_CUDA)
+#if defined(SPLA_CUDA) || defined(SPLA_MUSA)
   return GPU_PREFIX(FreeHost)(std::forward<ARGS>(args)...);
 #else
   // hip deprecated hipFreeHost in favour of hipHostFree
@@ -264,5 +268,5 @@ inline auto device_synchronize() -> StatusType { return GPU_PREFIX(DeviceSynchro
 
 #undef GPU_PREFIX
 
-#endif  // defined SPLA_CUDA || SPLA_ROCM
+#endif  // defined SPLA_CUDA || SPLA_ROCM || SPLA_MUSA
 #endif

@@ -186,7 +186,7 @@ int main(int argc, char** argv) {
   spla::AllocatorCollection allocators;
 
   if (ctx.processing_unit() == SPLA_PU_GPU) {
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
     if (typeName == "scalar")
       run_gemm<double>(allocators.pinned(), ctx, rows, colsA, colsB, blacsBlockSize, repeats);
     else

@@ -44,7 +44,7 @@
 #include "spla/config.h"
 #include "spla/exceptions.hpp"
 
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
 #include "gpu_util/gpu_runtime_api.hpp"
 #endif
 
@@ -63,7 +63,7 @@ public:
               MPI_Finalized(&finalized);
               if (!finalized) MPI_Free_mem(ptr);
             }))
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
         ,
         allocPinned_(new PoolAllocator<MemLoc::Host>(
             [](std::size_t size) -> void* {
@@ -97,7 +97,7 @@ public:
     allocHost_ = std::move(allocator);
   }
 
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
   auto pinned() const -> const std::shared_ptr<Allocator<MemLoc::Host>>& { return allocPinned_; }
 
   auto set_pinned(std::shared_ptr<Allocator<MemLoc::Host>> allocator) -> void {
@@ -115,7 +115,7 @@ public:
 
 private:
     std::shared_ptr<Allocator<MemLoc::Host>> allocHost_;
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
     std::shared_ptr<Allocator<MemLoc::Host>> allocPinned_;
     std::shared_ptr<Allocator<MemLoc::GPU>> allocGPU_;
 #endif

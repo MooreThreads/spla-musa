@@ -18,7 +18,7 @@ set(SPLA_SOURCE_FILES
         spla/gemm.cpp
         )
 
-if(SPLA_CUDA OR SPLA_ROCM)
+if(SPLA_CUDA OR SPLA_ROCM OR SPLA_MUSA)
         list(APPEND SPLA_SOURCE_FILES
                                 pgemm_ssb/ring_ssb_gpu.cpp
                                 pgemm_ssb/pgemm_ssb_gpu.cpp

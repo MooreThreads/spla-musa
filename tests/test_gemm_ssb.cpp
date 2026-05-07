@@ -20,7 +20,7 @@
 #include "spla/spla.hpp"
 #include "util/common_types.hpp"
 
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
 #include "gpu_util/gpu_runtime_api.hpp"
 #endif
 
@@ -249,7 +249,7 @@ protected:
                 MPI_COMM_WORLD);
     }
 
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
     std::vector<T> vecCFromGPU;
     // compare starting from device buffers if GPU enabled
     if (ctx_.processing_unit() == SPLA_PU_GPU) {
@@ -303,7 +303,7 @@ protected:
       ASSERT_NEAR(std::imag(vecC[i]), std::imag(vecCRef[i]), 1e-6);
     }
 
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
     for (std::size_t i = 0; i < vecCFromGPU.size(); ++i) {
       ASSERT_NEAR(std::real(vecCFromGPU[i]), std::real(vecCRef[i]), 1e-6);
       ASSERT_NEAR(std::imag(vecCFromGPU[i]), std::imag(vecCRef[i]), 1e-6);
@@ -476,7 +476,7 @@ static auto param_type_names(
 
 INSTANTIATE_TEST_SUITE_P(GemmSSB, GemmSSBScalar,
                         ::testing::Combine(::testing::Values(SplaProcessingUnit::SPLA_PU_HOST
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
                                                              ,
                                                              SplaProcessingUnit::SPLA_PU_GPU
 #endif
@@ -492,7 +492,7 @@ INSTANTIATE_TEST_SUITE_P(GemmSSB, GemmSSBScalar,
 
 INSTANTIATE_TEST_SUITE_P(GemmSSB, GemmSSBComplex,
                         ::testing::Combine(::testing::Values(SplaProcessingUnit::SPLA_PU_HOST
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
                                                              ,
                                                              SplaProcessingUnit::SPLA_PU_GPU
 #endif
@@ -509,7 +509,7 @@ INSTANTIATE_TEST_SUITE_P(GemmSSB, GemmSSBComplex,
 INSTANTIATE_TEST_SUITE_P(
     LargeGemmSSB, GemmSSBScalar,
     ::testing::Combine(::testing::Values(SplaProcessingUnit::SPLA_PU_HOST
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
                                          ,
                                          SplaProcessingUnit::SPLA_PU_GPU
 #endif

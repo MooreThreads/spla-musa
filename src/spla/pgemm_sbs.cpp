@@ -37,7 +37,7 @@
 #include "spla/exceptions.hpp"
 #include "spla/pgemm_sbs.h"
 
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
 #include "gpu_util/gpu_blas_api.hpp"
 #include "pgemm_sbs/pgemm_sbs_gpu.hpp"
 #endif
@@ -51,7 +51,7 @@ void pgemm_sbs(int mLocal, int n, int k, float alpha, const float *A, int lda, c
     pgemm_sbs_host(mLocal, n, k, alpha, A, lda, B, ldb, bRowOffset, bColOffset,
                    *(distB.descInternal_), beta, C, ldc, *(ctx.ctxInternal_));
   } else {
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
     pgemm_sbs_gpu(mLocal, n, k, alpha, A, lda, B, ldb, bRowOffset, bColOffset,
                   *(distB.descInternal_), beta, C, ldc, *(ctx.ctxInternal_));
 #else
@@ -67,7 +67,7 @@ void pgemm_sbs(int mLocal, int n, int k, double alpha, const double *A, int lda,
     pgemm_sbs_host(mLocal, n, k, alpha, A, lda, B, ldb, bRowOffset, bColOffset,
                    *(distB.descInternal_), beta, C, ldc, *(ctx.ctxInternal_));
   } else {
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
     pgemm_sbs_gpu(mLocal, n, k, alpha, A, lda, B, ldb, bRowOffset, bColOffset,
                   *(distB.descInternal_), beta, C, ldc, *(ctx.ctxInternal_));
 #else
@@ -84,7 +84,7 @@ void pgemm_sbs(int mLocal, int n, int k, std::complex<float> alpha, const std::c
     pgemm_sbs_host(mLocal, n, k, alpha, A, lda, B, ldb, bRowOffset, bColOffset,
                    *(distB.descInternal_), beta, C, ldc, *(ctx.ctxInternal_));
   } else {
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
     pgemm_sbs_gpu<gpu::blas::ComplexFloatType>(
         mLocal, n, k, gpu::blas::ComplexFloatType{alpha.real(), alpha.imag()},
         reinterpret_cast<const gpu::blas::ComplexFloatType *>(A), lda,
@@ -105,7 +105,7 @@ void pgemm_sbs(int mLocal, int n, int k, std::complex<double> alpha, const std::
     pgemm_sbs_host(mLocal, n, k, alpha, A, lda, B, ldb, bRowOffset, bColOffset,
                    *(distB.descInternal_), beta, C, ldc, *(ctx.ctxInternal_));
   } else {
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
     pgemm_sbs_gpu<gpu::blas::ComplexDoubleType>(
         mLocal, n, k, gpu::blas::ComplexDoubleType{alpha.real(), alpha.imag()},
         reinterpret_cast<const gpu::blas::ComplexDoubleType *>(A), lda,

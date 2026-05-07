@@ -32,7 +32,7 @@
 #include "spla/exceptions.hpp"
 #include "spla/gemm.h"
 
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
 #include "gemm/gemm_gpu.hpp"
 #include "gpu_util/gpu_blas_api.hpp"
 #endif
@@ -43,7 +43,7 @@ void gemm(SplaOperation opA, SplaOperation opB, int m, int n, int k, float alpha
   if (ctx.processing_unit() == SplaProcessingUnit::SPLA_PU_HOST) {
     gemm_host<float>(opA, opB, m, n, k, alpha, A, lda, B, ldb, beta, C, ldc);
   } else {
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
     gemm_gpu<float>(opA, opB, m, n, k, alpha, A, lda, B, ldb, beta, C, ldc, *(ctx.ctxInternal_));
 #else
     throw GPUSupportError();
@@ -57,7 +57,7 @@ void gemm(SplaOperation opA, SplaOperation opB, int m, int n, int k, double alph
     gemm_host<double>( opA, opB, m, n, k, alpha, A, lda, B, ldb,
                       beta, C, ldc);
   } else {
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
     gemm_gpu<double>(opA, opB, m, n, k, alpha, A, lda, B, ldb, beta, C, ldc, *(ctx.ctxInternal_));
 #else
     throw GPUSupportError();
@@ -71,7 +71,7 @@ void gemm(SplaOperation opA, SplaOperation opB, int m, int n, int k, std::comple
   if (ctx.processing_unit() == SplaProcessingUnit::SPLA_PU_HOST) {
     gemm_host<std::complex<float>>(opA, opB, m, n, k, alpha, A, lda, B, ldb, beta, C, ldc);
   } else {
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
     gemm_gpu<gpu::blas::ComplexFloatType>(
         opA, opB, m, n, k, gpu::blas::ComplexFloatType{alpha.real(), alpha.imag()},
         reinterpret_cast<const gpu::blas::ComplexFloatType *>(A), lda,
@@ -90,7 +90,7 @@ void gemm(SplaOperation opA, SplaOperation opB, int m, int n, int k, std::comple
   if (ctx.processing_unit() == SplaProcessingUnit::SPLA_PU_HOST) {
     gemm_host<std::complex<double>>(opA, opB, m, n, k, alpha, A, lda, B, ldb, beta, C, ldc);
   } else {
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
     gemm_gpu<gpu::blas::ComplexDoubleType>(
         opA, opB, m, n, k, gpu::blas::ComplexDoubleType{alpha.real(), alpha.imag()},
         reinterpret_cast<const gpu::blas::ComplexDoubleType *>(A), lda,

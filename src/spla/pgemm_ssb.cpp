@@ -39,7 +39,7 @@
 #include "spla/pgemm_ssbtr.h"
 #include "spla/pgemm_ssbtr.hpp"
 
-#if defined(SPLA_CUDA) || defined(SPLA_ROCM)
+#if defined(SPLA_CUDA) || defined(SPLA_ROCM) || defined(SPLA_MUSA)
 #include "gpu_util/gpu_blas_api.hpp"
 #include "pgemm_ssb/pgemm_ssb_gpu.hpp"
 #endif
